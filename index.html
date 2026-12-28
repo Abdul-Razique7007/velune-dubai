@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="author" content="Abdul Razique" />
-  <meta name="description" content="VELUNE Dubai — Interactive shop-the-look fashion storefront where every piece in the look is ready to shop. Designed and built by Abdul Razique." />
-  <title>VELUNE Dubai — Shop the Look | By Abdul Razique</title>
+  <meta name="description" content="DUBAI — Interactive 3D shop-the-look fashion storefront where every piece in the look is ready to shop. Designed and built by Abdul Razique." />
+  <title>DUBAI — Shop the Look | By Abdul Razique</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,9 +17,8 @@
   <div id="app" class="app-shell">
     <!-- Persistent Editorial Header -->
     <header class="site-header" role="banner">
-      <button type="button" class="brand-btn" data-nav="looks" aria-label="VELUNE Dubai home">
-        <span class="brand-wordmark">VELUNE</span>
-        <span class="brand-city">Dubai</span>
+      <button type="button" class="brand-btn" data-nav="looks" aria-label="DUBAI home">
+        <span class="brand-wordmark">DUBAI</span>
       </button>
 
       <nav class="site-nav" aria-label="Primary navigation">
@@ -28,6 +27,9 @@
         </button>
         <button type="button" class="nav-tab" data-nav="rail">
           <span>The rail</span>
+        </button>
+        <button type="button" class="nav-tab" data-nav="catalog">
+          <span>Catalog</span>
         </button>
         <span class="nav-underline" id="nav-underline" aria-hidden="true"></span>
       </nav>
@@ -123,7 +125,42 @@
         </div>
       </section>
 
-      <!-- VIEW 4: YOUR BAG (Split Model Portrait + Live Shopping Bag) -->
+      <!-- VIEW 4: CATALOG (Full Filterable & Searchable Collection Grid) -->
+      <section class="view view-catalog" id="view-catalog" aria-label="Catalog">
+        <div class="catalog-header">
+          <div class="catalog-heading-group">
+            <span class="micro-label" id="catalog-count-label">THE COLLECTION · 09 PIECES</span>
+            <h1 class="display-serif catalog-title">Catalog</h1>
+          </div>
+
+          <div class="catalog-toolbar">
+            <div class="catalog-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input type="search" id="catalog-search" class="catalog-search-input" placeholder="Search pieces, silk, onyx, bag..." aria-label="Search catalog" />
+            </div>
+
+            <select id="catalog-sort" class="catalog-sort-select" aria-label="Sort catalog">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="catalog-filters" id="catalog-filters" role="tablist" aria-label="Filter catalog by category">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid">
+          <!-- All 9 products rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- VIEW 5: YOUR BAG (Split Model Portrait + Live Shopping Bag) -->
       <section class="view view-bag" id="view-bag" aria-label="Your shopping bag">
         <div class="bag-layout">
           <div class="bag-model-col" id="bag-model-col">
@@ -139,9 +176,9 @@
     <!-- Ultra-Minimal Editorial Footer Colophon -->
     <footer class="site-footer" role="contentinfo">
       <div class="footer-left">
-        <span class="footer-brand">VELUNE · DUBAI</span>
+        <span class="footer-brand">DUBAI</span>
         <span class="footer-sep" aria-hidden="true">/</span>
-        <span class="footer-note">DIFC Gate Village &amp; Downtown Dubai</span>
+        <span class="footer-note">DIFC Gate Village &amp; Downtown</span>
       </div>
       <div class="footer-center">
         <span>Complimentary same-day Dubai courier over 1,000 AED</span>
@@ -158,7 +195,7 @@
     </footer>
   </div>
 
-  <!-- Signature Reel Animation: Item Physically Drops Inside the 3D Burgundy VELUNE Bag -->
+  <!-- Signature Reel Animation: Item Physically Drops Inside the 3D Burgundy DUBAI Bag -->
   <div class="bag-drop-stage" id="bag-drop-stage" aria-hidden="true">
     <div class="bag-drop-rig" id="bag-drop-rig">
       <!-- Layer 1: Back Rim & Back Handle (behind the dropping item) -->
@@ -200,8 +237,7 @@
         <circle cx="156" cy="100" r="4.5" fill="#d8d1ca" />
         <path d="M82 99C82 32 100 14 119 14C138 14 156 32 156 99" stroke="#f6f2ed" stroke-width="6.5" stroke-linecap="round" />
         <path d="M82 99C82 32 100 14 119 14C138 14 156 32 156 99" stroke="rgba(20,18,16,0.14)" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3" />
-        <text x="117" y="182" text-anchor="middle" fill="#f7f3ee" font-family="Inter, sans-serif" font-size="27" font-weight="400" letter-spacing="6.5">VELUNE</text>
-        <text x="117" y="201" text-anchor="middle" fill="rgba(247,243,238,0.7)" font-family="Inter, sans-serif" font-size="7.5" font-weight="400" letter-spacing="3.5">DUBAI</text>
+        <text x="117" y="186" text-anchor="middle" fill="#f7f3ee" font-family="Inter, sans-serif" font-size="30" font-weight="400" letter-spacing="7">DUBAI</text>
       </svg>
     </div>
   </div>
@@ -228,7 +264,7 @@
   <div class="modal-backdrop" id="size-modal" hidden>
     <div class="modal-sheet modal-compact" role="dialog" aria-modal="true" aria-labelledby="size-modal-title">
       <button type="button" class="modal-close" data-close-modal="size-modal" aria-label="Close size guide">×</button>
-      <span class="micro-label">VELUNE DUBAI FIT GUIDE</span>
+      <span class="micro-label">DUBAI FIT GUIDE</span>
       <h2 class="display-serif modal-title" id="size-modal-title">Size guide</h2>
       <p class="modal-copy">Cut to an effortless, fluid drape. Measurements are listed in centimeters (cm). For between sizes on bias-cut silk, we recommend sizing down.</p>
       <table class="size-table">
@@ -254,7 +290,7 @@
       <span class="micro-label">CONCEPT &amp; DIRECTION · DUBAI</span>
       <h2 class="display-serif modal-title" id="creator-modal-title">Abdul Razique</h2>
       <p class="modal-copy">
-        VELUNE Dubai is an interactive shop-the-look fashion flagship conceived, designed, and developed by <strong>Abdul Razique</strong>. Every garment visible in an editorial look is immediately shoppable—from the 3D lookbook carousel to the suspended clothing rail and split-screen bag experience.
+        <strong>DUBAI</strong> is an interactive shop-the-look fashion flagship conceived, designed, and developed by <strong>Abdul Razique</strong>. Every garment visible in an editorial look is immediately shoppable—from the 3D lookbook carousel to the suspended clothing rail, full catalog, and split-screen bag experience.
       </p>
       <div class="creator-facts">
         <div>
@@ -263,7 +299,7 @@
         </div>
         <div>
           <span class="micro-label">EXPERIENCE</span>
-          <span>Shop-the-look · 3D Rail · Instant Bag</span>
+          <span>Looks · 3D Rail · Catalog · Bag</span>
         </div>
         <div>
           <span class="micro-label">CREATOR</span>
@@ -275,7 +311,7 @@
         </div>
       </div>
       <p class="modal-fineprint">Demo storefront prototype created for showcase purposes. No real payments are processed.</p>
-      <button type="button" class="btn btn-burgundy btn-block" data-close-modal="creator-modal">Return to VELUNE</button>
+      <button type="button" class="btn btn-burgundy btn-block" data-close-modal="creator-modal">Return to DUBAI</button>
     </div>
   </div>
 

@@ -1,5 +1,5 @@
 /* ============================================================================
-   VELUNE DUBAI — 3D Motion & Spring Parallax Engine
+   DUBAI — 3D Motion & Spring Parallax Engine
    Smooth 60fps pointer tracking, ambient showroom drift, 3D card tilt,
    hanger pendulum physics, and drag-to-inspect garment rotation.
    Created & Directed by Abdul Razique
@@ -152,7 +152,7 @@
         }
 
         // Individual 3D tilt for product cards & rail hangers
-        const card = e.target.closest('.look-item-card, .rail-piece, .bag-row');
+        const card = e.target.closest('.look-item-card, .catalog-card, .rail-piece, .bag-row');
         if (activeTiltEl && activeTiltEl !== card) {
           activeTiltEl.classList.remove('is-tilting');
           activeTiltEl.style.removeProperty('--tilt-rx');
@@ -175,9 +175,11 @@
             // Hanger swings physically on Z and rotates gently on Y
             card.style.setProperty('--piece-ry', `${(cx * 18).toFixed(2)}deg`);
             card.style.setProperty('--piece-rz', `${(cx * 4.5).toFixed(2)}deg`);
-          } else if (card.classList.contains('look-item-card')) {
-            card.style.setProperty('--tilt-ry', `${(cx * 13).toFixed(2)}deg`);
-            card.style.setProperty('--tilt-rx', `${(-cy * 10).toFixed(2)}deg`);
+          } else if (card.classList.contains('look-item-card') || card.classList.contains('catalog-card')) {
+            const strength = card.classList.contains('catalog-card') ? 6.5 : 13;
+            const strengthX = card.classList.contains('catalog-card') ? 5 : 10;
+            card.style.setProperty('--tilt-ry', `${(cx * strength).toFixed(2)}deg`);
+            card.style.setProperty('--tilt-rx', `${(-cy * strengthX).toFixed(2)}deg`);
             card.style.setProperty('--tilt-gx', `${(px * 100).toFixed(1)}%`);
             card.style.setProperty('--tilt-gy', `${(py * 100).toFixed(1)}%`);
           } else if (card.classList.contains('bag-row')) {

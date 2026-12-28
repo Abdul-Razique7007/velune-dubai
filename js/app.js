@@ -1,22 +1,26 @@
 /* ============================================================================
-   VELUNE DUBAI — Interactive Application Engine
+   DUBAI — Interactive Application Engine
    Created & Directed by Abdul Razique
    ============================================================================ */
 
 (function () {
   'use strict';
 
-  const DATA = window.VELUNE_DATA;
-  const STORAGE_KEY = 'velune_dubai_cart_v1';
+  const DATA = window.DUBAI_DATA;
+  const STORAGE_KEY = 'dubai_store_cart_v1';
 
   const AUTO_SLIDE_MS = 3800;
 
   const state = {
-    view: 'looks',             // 'looks' | 'rail' | 'detail' | 'bag'
+    view: 'looks',             // 'looks' | 'rail' | 'catalog' | 'detail' | 'bag'
     activeLookIndex: 2,        // Starts on LOOK 03 / 03 — Off duty (matches reel)
     autoSlideEnabled: true,
     autoSlidePaused: false,
     railFilter: 'all',
+    catalogFilter: 'all',
+    catalogQuery: '',
+    catalogSort: 'featured',
+    catalogOpenSizeId: null,   // Inline quick size picker inside Catalog card
     selectedProductId: 'satin-slip',
     selectedSize: null,
     detailOrigin: 'rail',      // 'rail' | 'looks'
@@ -194,6 +198,7 @@
       stopAutoSlide();
     }
     if (nextView === 'rail') renderRailView();
+    if (nextView === 'catalog') renderCatalogView();
     if (nextView === 'detail') renderDetailView();
     if (nextView === 'bag') renderBagView();
   }
@@ -260,7 +265,7 @@
     stage.innerHTML = DATA.looks
       .map((look, i) => `
         <div class="look-slide" data-look-index="${i}" role="button" tabindex="0" aria-label="View ${look.title}">
-          <img class="cutout-img" src="${look.modelImage}" alt="${look.title} — VELUNE Dubai lookbook" />
+          <img class="cutout-img" src="${look.modelImage}" alt="${look.title} — DUBAI lookbook" />
           <span class="model-floor-shadow" aria-hidden="true"></span>
         </div>
       `)
@@ -332,9 +337,9 @@
       </div>
       <div class="look-items-grid">${productsHtml}</div>
       <div class="looks-helper-bar">
-        <span>Dubai Edition · Same-day courier</span>
+        <span>Same-day Dubai courier</span>
         <span aria-hidden="true">·</span>
-        <button type="button" class="looks-helper-link" data-nav="rail">Explore all 7 pieces on the rail →</button>
+        <button type="button" class="looks-helper-link" data-nav="catalog">Browse full catalog →</button>
       </div>
     `;
   }
@@ -557,7 +562,135 @@
   }
 
   /* --------------------------------------------------------------------------
-     VIEW 4: YOUR BAG (Split Model Portrait + Live Cart)
+     VIEW 4: CATALOG (Filterable, Searchable & Sortable Collection Grid)
+  -------------------------------------------------------------------------- */
+  function getFilteredCatalog() {
+    const q = state.catalogQuery.trim().toLowerCase();
+    let list = DATA.catalogOrder.map((id) => DATA.products[id]).filter(Boolean);
+
+    if (state.catalogFilter !== 'all') {
+      list = list.filter((p) => p.category === state.catalogFilter);
+    }
+
+    if (q) {
+      list = list.filter((p) => {
+        const hay = `${p.name} ${p.color} ${p.material} ${p.category} ${p.categoryLabel} ${p.description}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    if (state.catalogSort === 'price-asc') {
+      list.sort((a, b) => a.price - b.price);
+    } else if (state.catalogSort === 'price-desc') {
+      list.sort((a, b) => b.price - a.price);
+    } else if (state.catalogSort === 'name-asc') {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    return list;
+  }
+
+  function renderCatalogView() {
+    const filtersWrap = document.getElementById('catalog-filters');
+    const gridWrap = document.getElementById('catalog-grid');
+    const countLabel = document.getElementById('catalog-count-label');
+    const searchInput = document.getElementById('catalog-search');
+    const sortSelect = document.getElementById('catalog-sort');
+    if (!filtersWrap || !gridWrap || !countLabel) return;
+
+    if (searchInput && searchInput.value !== state.catalogQuery) {
+      searchInput.value = state.catalogQuery;
+    }
+    if (sortSelect && sortSelect.value !== state.catalogSort) {
+      sortSelect.value = state.catalogSort;
+    }
+
+    filtersWrap.innerHTML = DATA.catalogCategories
+      .map((cat) => {
+        const count =
+          cat.id === 'all'
+            ? DATA.catalogOrder.length
+            : DATA.catalogOrder.filter((id) => DATA.products[id]?.category === cat.id).length;
+        return `
+          <button type="button" class="catalog-filter-pill ${state.catalogFilter === cat.id ? 'is-active' : ''}" data-catalog-filter="${cat.id}" role="tab" aria-selected="${state.catalogFilter === cat.id}">
+            ${cat.label} <span class="pill-count">${String(count).padStart(2, '0')}</span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const items = getFilteredCatalog();
+    const total = DATA.catalogOrder.length;
+    countLabel.textContent = `THE COLLECTION · ${String(items.length).padStart(2, '0')} OF ${String(total).padStart(2, '0')} PIECES`;
+
+    if (items.length === 0) {
+      gridWrap.innerHTML = `
+        <div class="catalog-empty">
+          <p class="display-serif catalog-empty-title">No pieces found</p>
+          <p class="modal-copy">No items match "${state.catalogQuery}". Try another color, fabric, or category.</p>
+          <button type="button" class="btn btn-outline" id="catalog-reset-btn">Reset filters</button>
+        </div>
+      `;
+      return;
+    }
+
+    gridWrap.innerHTML = items
+      .map((p) => {
+        const added = isInBag(p.id);
+        const sizeOpen = !p.isBag && state.catalogOpenSizeId === p.id;
+        return `
+          <article class="catalog-card">
+            <button type="button" class="catalog-card-media ${p.isBag ? 'is-bag' : ''}" data-open-product="${p.id}" data-origin="catalog" aria-label="Explore ${p.name}">
+              <img class="cutout-img" src="${p.image}" alt="${p.name}" loading="lazy" />
+              ${added ? '<span class="catalog-inbag-tag">In bag</span>' : ''}
+            </button>
+
+            <div class="catalog-card-body">
+              <div class="catalog-card-top">
+                <span class="micro-label">${p.categoryLabel}</span>
+                <span class="catalog-card-price">${formatAED(p.price)}</span>
+              </div>
+
+              <button type="button" class="catalog-card-title" data-open-product="${p.id}" data-origin="catalog">
+                ${p.name}
+              </button>
+
+              <div class="catalog-card-swatch">
+                <span class="swatch-dot" style="background:${p.colorHex};" aria-hidden="true"></span>
+                <span>${p.color} · ${p.material}</span>
+              </div>
+
+              ${sizeOpen ? `
+                <div class="catalog-quick-sizes" role="group" aria-label="Quick add size for ${p.name}">
+                  ${p.sizes.map((sz) => `
+                    <button type="button" class="quick-size-btn" data-quick-add-size="${sz}" data-product-id="${p.id}">${sz}</button>
+                  `).join('')}
+                </div>
+              ` : `
+                <div class="catalog-card-actions">
+                  ${p.isBag ? `
+                    <button type="button" class="btn ${added ? 'btn-burgundy' : 'btn-primary'} catalog-action-btn" data-catalog-quick-bag="${p.id}">
+                      ${added ? 'In bag' : 'Add to bag'}
+                    </button>
+                  ` : `
+                    <button type="button" class="btn btn-primary catalog-action-btn" data-catalog-toggle-size="${p.id}">
+                      Quick add
+                    </button>
+                  `}
+                  <button type="button" class="btn btn-outline catalog-explore-btn" data-open-product="${p.id}" data-origin="catalog">
+                    Details
+                  </button>
+                </div>
+              `}
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  /* --------------------------------------------------------------------------
+     VIEW 5: YOUR BAG (Split Model Portrait + Live Cart)
   -------------------------------------------------------------------------- */
   function getFeaturedBagLook() {
     if (state.cart.length > 0) {
@@ -579,7 +712,7 @@
     const featuredLook = getFeaturedBagLook();
     modelCol.innerHTML = `
       <div class="bag-model-3d">
-        <img class="cutout-img" src="${featuredLook.modelImage}" alt="${featuredLook.title} — VELUNE Dubai" />
+        <img class="cutout-img" src="${featuredLook.modelImage}" alt="${featuredLook.title} — DUBAI" />
         <span class="model-floor-shadow" aria-hidden="true"></span>
       </div>
       <span class="bag-model-caption">${featuredLook.indexLabel} · ${featuredLook.title}</span>
@@ -595,9 +728,9 @@
           <span class="bag-count-num">00</span>
         </div>
         <div class="bag-empty">
-          <p>Your bag is currently empty. Explore our curated Dubai looks or browse all 7 garments suspended on the rail.</p>
+          <p>Your bag is currently empty. Explore our curated looks, browse the 7-piece rail, or shop the full catalog.</p>
           <button type="button" class="btn btn-burgundy btn-block" id="keep-shopping-btn">Keep shopping</button>
-          <button type="button" class="btn btn-outline btn-block" data-nav="rail">Browse the rail</button>
+          <button type="button" class="btn btn-outline btn-block" data-nav="catalog">Browse catalog</button>
         </div>
       `;
       return;
@@ -702,7 +835,7 @@
       const c = state.orderConfirmation;
       container.innerHTML = `
         <div class="order-confirmation">
-          <span class="micro-label">VELUNE DUBAI · ORDER CONFIRMED</span>
+          <span class="micro-label">DUBAI · ORDER CONFIRMED</span>
           <h2 class="display-serif modal-title" id="checkout-title">Thank you, ${c.firstName}</h2>
           <div class="confirm-ref">${c.ref}</div>
           <p class="modal-copy" style="max-width:440px;">
@@ -734,7 +867,7 @@
       .join('');
 
     container.innerHTML = `
-      <span class="micro-label">VELUNE · DUBAI CHECKOUT</span>
+      <span class="micro-label">DUBAI · CHECKOUT</span>
       <h2 class="display-serif modal-title" id="checkout-title">Complete your order</h2>
       <div class="checkout-grid">
         <form class="checkout-form" id="checkout-form">
@@ -831,6 +964,7 @@
         const dest = navBtn.getAttribute('data-nav');
         if (dest === 'looks') setView('looks');
         else if (dest === 'rail') setView('rail');
+        else if (dest === 'catalog') setView('catalog');
         else if (dest === 'bag') setView('bag');
         return;
       }
@@ -899,9 +1033,58 @@
         return;
       }
 
+      // Catalog filter pills
+      const catFilterBtn = target.closest('[data-catalog-filter]');
+      if (catFilterBtn) {
+        state.catalogFilter = catFilterBtn.getAttribute('data-catalog-filter');
+        state.catalogOpenSizeId = null;
+        renderCatalogView();
+        return;
+      }
+
+      // Catalog reset button
+      if (target.closest('#catalog-reset-btn')) {
+        state.catalogFilter = 'all';
+        state.catalogQuery = '';
+        state.catalogSort = 'featured';
+        state.catalogOpenSizeId = null;
+        renderCatalogView();
+        return;
+      }
+
+      // Catalog inline quick size toggle
+      const toggleSizeBtn = target.closest('[data-catalog-toggle-size]');
+      if (toggleSizeBtn) {
+        const pid = toggleSizeBtn.getAttribute('data-catalog-toggle-size');
+        state.catalogOpenSizeId = state.catalogOpenSizeId === pid ? null : pid;
+        renderCatalogView();
+        return;
+      }
+
+      // Catalog inline quick size add
+      const quickSizeBtn = target.closest('[data-quick-add-size]');
+      if (quickSizeBtn) {
+        const pid = quickSizeBtn.getAttribute('data-product-id');
+        const sz = quickSizeBtn.getAttribute('data-quick-add-size');
+        addItemToCart(pid, sz);
+        state.catalogOpenSizeId = null;
+        renderCatalogView();
+        return;
+      }
+
+      // Catalog quick add for bags
+      const quickBagBtn = target.closest('[data-catalog-quick-bag]');
+      if (quickBagBtn) {
+        const pid = quickBagBtn.getAttribute('data-catalog-quick-bag');
+        addItemToCart(pid, 'One Size');
+        renderCatalogView();
+        return;
+      }
+
       // Detail back link
       if (target.closest('#detail-back-btn')) {
         if (state.detailOrigin === 'looks') setView('looks');
+        else if (state.detailOrigin === 'catalog') setView('catalog');
         else setView('rail');
         return;
       }
@@ -1055,7 +1238,7 @@
           paymentLabel: state.checkoutPayment === 'cod' ? 'Cash on Delivery (UAE)' : 'Card / Apple Pay',
           itemCount: totalItemCount(),
           total: subtotal - discount + shipping,
-          ref: `VLN-DXB-${refNum}`,
+          ref: `DXB-${refNum}`,
         };
 
         state.cart = [];
@@ -1066,8 +1249,21 @@
       }
     });
 
-    // Checkout radio card updates
+    // Catalog live search & sort
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'catalog-search') {
+        state.catalogQuery = e.target.value;
+        renderCatalogView();
+      }
+    });
+
+    // Checkout radio card updates & Catalog sort
     document.addEventListener('change', (e) => {
+      if (e.target.id === 'catalog-sort') {
+        state.catalogSort = e.target.value;
+        renderCatalogView();
+        return;
+      }
       if (e.target.name === 'delivery') {
         state.checkoutDelivery = e.target.value;
         renderCheckoutModal();

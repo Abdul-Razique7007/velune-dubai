@@ -1,11 +1,11 @@
 /* ============================================================================
-   VELUNE DUBAI — Catalog Data (AED Pricing)
+   DUBAI — Catalog Data (AED Pricing)
    Created & Directed by Abdul Razique
    ============================================================================ */
 
-window.VELUNE_DATA = {
+window.DUBAI_DATA = {
   brand: {
-    name: 'VELUNE',
+    name: 'DUBAI',
     city: 'Dubai',
     creator: 'Abdul Razique',
     currency: 'AED',
@@ -83,6 +83,28 @@ window.VELUNE_DATA = {
     { id: 'dresses', label: 'Dresses' },
     { id: 'tailoring', label: 'Tailoring' },
     { id: 'trousers', label: 'Trousers' },
+  ],
+
+  catalogCategories: [
+    { id: 'all', label: 'All' },
+    { id: 'outerwear', label: 'Outerwear' },
+    { id: 'tops', label: 'Tops' },
+    { id: 'dresses', label: 'Dresses' },
+    { id: 'tailoring', label: 'Tailoring' },
+    { id: 'trousers', label: 'Trousers' },
+    { id: 'bags', label: 'Leather Goods' },
+  ],
+
+  catalogOrder: [
+    'satin-slip',
+    'the-trench',
+    'le-blazer',
+    'poplin-shirt',
+    'fine-knit',
+    'wide-trouser',
+    'cream-trouser',
+    'soft-tote',
+    'petite-bag',
   ],
 
   products: {
@@ -212,7 +234,7 @@ window.VELUNE_DATA = {
       sizes: ['One Size'],
       lookId: 'off-duty',
       description: 'Spacious yet featherlight daily tote cut from supple espresso-burgundy grained calfskin with reinforced tubular shoulder straps.',
-      care: 'Wipe with a soft dry cloth. Store stuffed inside the included VELUNE cotton dust bag.',
+      care: 'Wipe with a soft dry cloth. Store stuffed inside the included DUBAI cotton dust bag.',
     },
     'petite-bag': {
       id: 'petite-bag',
