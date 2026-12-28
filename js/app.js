@@ -437,12 +437,22 @@
         </button>
       `;
     } else {
-      const rackHtml = DATA.railOrder
+      const allRail = DATA.railOrder;
+      const selIdx = Math.max(0, allRail.indexOf(p.id));
+      // Keep a balanced 7-piece curved crescent centered on the selected garment
+      const half = 3;
+      let start = Math.max(0, selIdx - half);
+      let end = Math.min(allRail.length, start + 7);
+      if (end - start < 7) start = Math.max(0, end - 7);
+      const visibleRail = allRail.slice(start, end);
+      const centerPos = Math.floor(visibleRail.length / 2);
+
+      const rackHtml = visibleRail
         .map((pid, idx) => {
           const item = DATA.products[pid];
           const isSelected = pid === p.id;
           // Arc angle for curved 3D crescent showroom rack
-          const offsetFromCenter = idx - 3;
+          const offsetFromCenter = idx - centerPos;
           const arcAngle = offsetFromCenter * -5.5;
           return `
             <button type="button" class="ghost-item ${isSelected ? 'is-selected' : ''}" style="--arc-ry:${arcAngle}deg;" ${isSelected ? 'disabled aria-current="true"' : `data-open-product="${pid}" aria-label="Switch to ${item.name}"`}>
@@ -728,7 +738,7 @@
           <span class="bag-count-num">00</span>
         </div>
         <div class="bag-empty">
-          <p>Your bag is currently empty. Explore our curated looks, browse the 7-piece rail, or shop the full catalog.</p>
+          <p>Your bag is currently empty. Explore our curated looks, browse the 13-piece rail, or shop the full 15-piece catalog.</p>
           <button type="button" class="btn btn-burgundy btn-block" id="keep-shopping-btn">Keep shopping</button>
           <button type="button" class="btn btn-outline btn-block" data-nav="catalog">Browse catalog</button>
         </div>
@@ -1022,6 +1032,18 @@
         const pid = openProd.getAttribute('data-open-product');
         const origin = openProd.getAttribute('data-origin') || (state.view === 'looks' ? 'looks' : 'rail');
         openProductDetail(pid, origin, openProd);
+        return;
+      }
+
+      // Rail horizontal scroll arrows
+      if (target.closest('#rail-scroll-prev')) {
+        const scroller = document.querySelector('.rail-scroll-viewport');
+        if (scroller) scroller.scrollBy({ left: -380, behavior: 'smooth' });
+        return;
+      }
+      if (target.closest('#rail-scroll-next')) {
+        const scroller = document.querySelector('.rail-scroll-viewport');
+        if (scroller) scroller.scrollBy({ left: 380, behavior: 'smooth' });
         return;
       }
 

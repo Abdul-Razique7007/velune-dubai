@@ -3068,3 +3068,70 @@ img {
     font-size: 12.5px;
   }
 }
+
+/* ============================================================================
+   EXPANDED 13-GARMENT BOUTIQUE RAIL (Smooth Horizontal Scroll + Nav Arrows)
+   ============================================================================ */
+.rail-canvas {
+  position: relative;
+}
+
+.rail-scroll-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 18px 26px 34px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 18, 16, 0.2) transparent;
+}
+
+.rail-scroll-viewport::-webkit-scrollbar {
+  height: 4px;
+}
+
+.rail-scroll-viewport::-webkit-scrollbar-thumb {
+  background: rgba(20, 18, 16, 0.2);
+  border-radius: 999px;
+}
+
+.rail-assembly {
+  width: max-content;
+  min-width: 100%;
+}
+
+.rail-garments {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 22px);
+}
+
+.rail-piece {
+  flex: 0 0 clamp(148px, 12.2vw, 178px);
+}
+
+.rail-nav-btn {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 25;
+  background: rgba(250, 248, 245, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.rail-nav-prev { left: 4px; }
+.rail-nav-next { right: 4px; }
+
+.rail-nav-btn:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+@media (max-width: 600px) {
+  .rail-nav-btn {
+    display: none;
+  }
+  .rail-scroll-viewport {
+    padding: 16px 4px 28px;
+  }
+}
